@@ -23,7 +23,10 @@ class MemberTest(unittest.TestCase):
         self.assertEqual(checkout([("tee", 3)])["discount"], 0)
 
     def test_discount_applies_from_2000_cents(self):
-        self.assertEqual(checkout([("poster", 2)], member=True)["discount"], 300)
+        r = checkout([("poster", 2)], member=True)
+        self.assertEqual(r["discount"], 300)
+        self.assertEqual(r["shipping"], 495)
+        self.assertEqual(r["total"], 2195)
 
     def test_member_below_2000_cents_pays_full_price(self):
         for cart in ([("mug", 1)], [("odd", 1999)]):
