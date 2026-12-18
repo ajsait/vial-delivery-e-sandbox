@@ -32,6 +32,12 @@ class BundleDiscountTest(unittest.TestCase):
         result = checkout([("mug", 0), ("poster", 1), ("mug", 1), ("tee", 1)])
         self.assertEqual(result["discount"], 300)
 
+    def test_cart_may_be_a_one_shot_iterable(self):
+        self.assertEqual(
+            checkout(iter([("mug", 1), ("tee", 1)])),
+            {"items": 3700, "shipping": 495, "discount": 300, "total": 3895},
+        )
+
     def test_shipping_decided_on_items_before_discount(self):
         self.assertEqual(
             checkout([("mug", 1), ("tee", 2)]),
@@ -39,7 +45,7 @@ class BundleDiscountTest(unittest.TestCase):
         )
 
     def test_free_shipping_threshold_ignores_discount(self):
-        # No catalogue cart lands in (5000, 5300], so price a poster at 1400:
+        # No catalogue bundle cart lands in (5000, 5300], so price a poster at 1400:
         # items 5100 ships free even though items - discount is 4800.
         with mock.patch.dict(PRICES, {"poster": 1400}):
             self.assertEqual(

@@ -7,19 +7,16 @@ BUNDLE_DISCOUNT_CENTS = 300
 
 def checkout(cart):
     """Price a cart of (sku, quantity) pairs. Returns amounts in cents."""
-    items = sum(PRICES[sku] * qty for sku, qty in cart)
+    quantities = {}
+    for sku, qty in cart:
+        quantities[sku] = quantities.get(sku, 0) + qty
+    items = sum(PRICES[sku] * qty for sku, qty in quantities.items())
     shipping = 0 if items > FREE_SHIPPING_FROM else SHIPPING_CENTS
-    discount = BUNDLE_DISCOUNT_CENTS if _has_bundle(cart) else 0
+    has_bundle = all(quantities.get(sku, 0) >= 1 for sku in BUNDLE_SKUS)
+    discount = BUNDLE_DISCOUNT_CENTS if has_bundle else 0
     return {
         "items": items,
         "shipping": shipping,
         "discount": discount,
         "total": items + shipping - discount,
     }
-
-
-def _has_bundle(cart):
-    quantities = {}
-    for sku, qty in cart:
-        quantities[sku] = quantities.get(sku, 0) + qty
-    return all(quantities.get(sku, 0) >= 1 for sku in BUNDLE_SKUS)
