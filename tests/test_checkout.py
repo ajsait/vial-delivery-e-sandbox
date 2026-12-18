@@ -1,5 +1,6 @@
 import unittest
 
+from shop import checkout as checkout_module
 from shop.checkout import checkout
 
 
@@ -11,12 +12,34 @@ class CheckoutTest(unittest.TestCase):
         self.assertEqual(checkout([("tee", 3)])["shipping"], 0)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class MemberTest(unittest.TestCase):
     def test_member_discount_excludes_shipping(self):
         r = checkout([("mug", 1)], member=True)
         self.assertEqual(r["discount"], 120)
         self.assertEqual(r["total"], 1575)
+
+    def test_member_amounts_are_integer_cents(self):
+        r = checkout([("mug", 1), ("poster", 1), ("tee", 1)], member=True)
+        self.assertEqual(r["discount"], 470)
+        self.assertEqual(r["total"], 4725)
+        for key in ("items", "shipping", "discount", "total"):
+            self.assertIs(type(r[key]), int, key)
+
+    def test_member_discount_rounds_to_nearest_cent(self):
+        prices = {"a": 1234, "b": 1235}
+        original = checkout_module.PRICES
+        checkout_module.PRICES = prices
+        try:
+            self.assertEqual(checkout([("a", 1)], member=True)["discount"], 123)
+            self.assertEqual(checkout([("b", 1)], member=True)["discount"], 124)
+        finally:
+            checkout_module.PRICES = original
+
+    def test_non_member_gets_no_discount(self):
+        r = checkout([("mug", 1)])
+        self.assertEqual(r["discount"], 0)
+        self.assertEqual(r["total"], 1695)
+
+
+if __name__ == "__main__":
+    unittest.main()
