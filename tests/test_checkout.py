@@ -30,6 +30,7 @@ class BundleDiscountTest(unittest.TestCase):
             "tee only": ([("tee", 3)], 7500, 0),
             "poster only": ([("poster", 2)], 2000, 495),
             "zero-quantity tee": ([("mug", 1), ("tee", 0)], 1200, 495),
+            "zero-quantity mug": ([("mug", 0), ("tee", 1)], 2500, 495),
             "empty": ([], 0, 495),
         }
         for name, (cart, items, shipping) in cases.items():
@@ -43,6 +44,9 @@ class BundleDiscountTest(unittest.TestCase):
                         "total": items + shipping,
                     },
                 )
+
+    def test_cart_may_be_a_one_shot_iterator(self):
+        self.assertEqual(checkout(iter([("mug", 1), ("tee", 1)]))["discount"], 300)
 
     def test_large_bundle_cart_ships_free(self):
         self.assertEqual(
