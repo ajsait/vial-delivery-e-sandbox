@@ -48,6 +48,18 @@ class BundleDiscountTest(unittest.TestCase):
     def test_cart_may_be_a_one_shot_iterator(self):
         self.assertEqual(checkout(iter([("mug", 1), ("tee", 1)]))["discount"], 300)
 
+    def test_each_row_is_priced_as_it_is_read(self):
+        def reused_row():
+            row = ["mug", 1]
+            yield row
+            row[0] = "tee"
+            yield row
+
+        self.assertEqual(
+            checkout(reused_row()),
+            {"items": 3700, "shipping": 495, "discount": 300, "total": 3895},
+        )
+
     def test_large_bundle_cart_ships_free(self):
         self.assertEqual(
             checkout([("mug", 1), ("tee", 1), ("poster", 2)]),
