@@ -41,6 +41,8 @@ class BundleDiscountTest(unittest.TestCase):
 
     def test_bundle_detected_in_one_shot_iterable(self):
         self.assertEqual(checkout(iter([("mug", 1), ("tee", 1)]))["discount"], 300)
+        lines = map(iter, [("mug", 1), ("tee", 1)])
+        self.assertEqual(checkout(lines)["discount"], 300)
 
     def test_zero_quantity_line_does_not_qualify(self):
         self.assertEqual(checkout([("mug", 0), ("tee", 1)])["discount"], 0)
