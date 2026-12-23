@@ -34,4 +34,5 @@ class MemberTest(unittest.TestCase):
         with mock.patch.dict(PRICES, {"odd": 1}):
             self.assertEqual(checkout([("odd", 1999)], member=True)["discount"], 0)
             self.assertEqual(checkout([("odd", 2001)], member=True)["discount"], 300)
+            self.assertEqual(checkout([("odd", 2004)], member=True)["discount"], 300)
             self.assertEqual(checkout([("odd", 2001)])["discount"], 0)
