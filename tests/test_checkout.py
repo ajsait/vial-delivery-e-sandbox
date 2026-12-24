@@ -29,6 +29,12 @@ class BundleDiscountTest(unittest.TestCase):
         result = checkout([("tee", 1), ("poster", 1), ("mug", 1)])
         self.assertEqual(result["discount"], 300)
 
+    def test_cart_may_be_a_one_shot_iterator(self):
+        self.assertEqual(
+            checkout(iter([("mug", 1), ("tee", 1)])),
+            {"items": 3700, "shipping": 495, "discount": 300, "total": 3895},
+        )
+
     def test_shipping_decided_on_items_before_discount(self):
         # No bundle cart at current prices lands where the discount would
         # cross the free-shipping threshold, so use prices that do.
