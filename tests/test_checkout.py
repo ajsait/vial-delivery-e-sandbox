@@ -45,8 +45,8 @@ class CheckoutTest(unittest.TestCase):
                 )
 
     def test_shipping_is_decided_before_discount(self):
-        # No cart at current prices has items above the threshold by 300 or
-        # less, so lower the threshold to tell the two rules apart.
+        # No bundle cart at current prices has items above the threshold by 300
+        # or less, so lower the threshold to tell the two rules apart.
         with mock.patch("shop.checkout.FREE_SHIPPING_FROM", 3500):
             self.assertEqual(checkout([("mug", 1), ("tee", 1)])["shipping"], 0)
 
