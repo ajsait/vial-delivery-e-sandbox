@@ -11,11 +11,13 @@ class CheckoutTest(unittest.TestCase):
         self.assertEqual(checkout([("tee", 3)])["shipping"], 0)
 
     def test_cart_at_threshold_ships_free(self):
+        """Requirement: a cart of exactly 5000 cents ships free."""
         self.assertEqual(
             checkout([("tee", 2)]), {"items": 5000, "shipping": 0, "total": 5000}
         )
 
     def test_cart_below_threshold_pays_shipping(self):
+        """Requirement: a cart below 5000 cents pays shipping."""
         self.assertEqual(
             checkout([("mug", 2), ("tee", 1)]),
             {"items": 4900, "shipping": 495, "total": 5395},
