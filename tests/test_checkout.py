@@ -20,3 +20,7 @@ class MemberTest(unittest.TestCase):
         r = checkout([("mug", 1)], member=True)
         self.assertEqual(r["discount"], 120)
         self.assertEqual(r["total"], 1575)
+
+    def test_member_amounts_are_integer_cents(self):
+        r = checkout([("mug", 1)], member=True)
+        self.assertEqual({k: type(v) for k, v in r.items()}, dict.fromkeys(r, int))
